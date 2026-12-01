@@ -1,6 +1,11 @@
 import mongoose from 'mongoose';
 import { BaseDocument, schemaFactory } from './base.model';
-import { NOTE_VISIBILITY, NoteVisibility } from '../../constant/note';
+import {
+  NOTE_TYPE,
+  NOTE_VISIBILITY,
+  NoteType,
+  NoteVisibility,
+} from '../../constant/note';
 
 export interface NoteDocument extends BaseDocument {
   content: string;
@@ -10,6 +15,9 @@ export interface NoteDocument extends BaseDocument {
   title: string;
   tags: mongoose.Schema.Types.ObjectId[];
   visibility: NoteVisibility;
+  type: NoteType;
+  /** 作品的入口链接；笔记没有。 */
+  link?: string;
 }
 
 const noteSchema = schemaFactory({
@@ -34,6 +42,16 @@ const noteSchema = schemaFactory({
     enum: Object.values(NOTE_VISIBILITY),
     default: NOTE_VISIBILITY.public,
     required: true,
+  },
+  type: {
+    type: String,
+    enum: Object.values(NOTE_TYPE),
+    default: NOTE_TYPE.note,
+    required: true,
+  },
+  link: {
+    type: String,
+    required: false,
   },
   title: {
     type: String,

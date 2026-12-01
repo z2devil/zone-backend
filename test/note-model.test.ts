@@ -6,6 +6,16 @@ assert.ok(visibility, 'Note 模型必须持久化 visibility');
 assert.strictEqual(visibility.options.default, 'public');
 assert.deepStrictEqual(visibility.options.enum, ['public', 'private']);
 
+const type = NoteModel.schema.path('type') as any;
+assert.ok(type, 'Note 模型必须持久化 type');
+assert.strictEqual(
+  type.options.default,
+  'note',
+  '历史数据与旧客户端按笔记处理'
+);
+assert.deepStrictEqual(type.options.enum, ['note', 'work']);
+assert.ok(NoteModel.schema.path('link'), 'Note 模型必须持久化作品链接');
+
 const indexes = (
   NoteModel.schema.indexes() as unknown as Array<
     [Record<string, number>, unknown]

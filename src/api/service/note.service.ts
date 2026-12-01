@@ -7,9 +7,10 @@ import {
 } from './note.access';
 import getRedisClient from '../../redis/client';
 import logger from '../../utils/logger';
+import { NOTE_TYPE } from '../../constant/note';
 
 const NOTE_PROJECTION =
-  'title content createdAt author viewCount tags bannerPath visibility';
+  'title content createdAt author viewCount tags bannerPath visibility type link';
 
 const NOTE_POPULATE = [
   {
@@ -178,7 +179,10 @@ export const viewNote = async (noteId: string, ip: string) => {
   });
 };
 
-/** 只有作者本人可以更新，包括切换 visibility。 */
+/**
+ * 只有作者本人可以更新，包括切换 visibility 与类型。
+ * 作品改回笔记时清除入口链接；未声明类型的更新不动链接。
+ */
 export const updateNote = async (
   noteId: string,
   author: string,
@@ -186,7 +190,10 @@ export const updateNote = async (
 ) => {
   return NoteModel.findOneAndUpdate(
     { _id: noteId, author, isDeleted: false } as QueryFilter<NoteDocument>,
-    { ...update, updatedAt: Date.now() },
+    {
+      $set: { ...update, updatedAt: Date.now() },
+      ...(update.type === NOTE_TYPE.note ? { $unset: { link: 1 } } : {}),
+    },
     {
       returnDocument: 'after',
       projection: NOTE_PROJECTION,
